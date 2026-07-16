@@ -27,6 +27,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "use_proxy": False,
     "proxy": "",
     "youtube_request_interval_seconds": 5.0,
+    "youtube_request_delay_min_seconds": 0.0,
+    "youtube_request_delay_max_seconds": 0.0,
     "youtube_max_in_flight": 10,
     "archivarix_request_interval_seconds": 3.0,
     "archivarix_max_in_flight": 1,
@@ -77,6 +79,28 @@ def configured_use_proxy(config: dict[str, Any]) -> bool:
 def configured_proxy(config: dict[str, Any]) -> str:
     proxy_url = configured_proxy_address(config)
     return proxy_url if configured_use_proxy(config) else ""
+
+
+def configured_youtube_request_delay_range(config: dict[str, Any]) -> tuple[float, float]:
+    minimum = max(
+        0.0,
+        float(
+            config.get(
+                "youtube_request_delay_min_seconds",
+                DEFAULT_CONFIG["youtube_request_delay_min_seconds"],
+            )
+        ),
+    )
+    maximum = max(
+        minimum,
+        float(
+            config.get(
+                "youtube_request_delay_max_seconds",
+                DEFAULT_CONFIG["youtube_request_delay_max_seconds"],
+            )
+        ),
+    )
+    return minimum, maximum
 
 
 def configured_youtube_max_in_flight(config: dict[str, Any]) -> int:

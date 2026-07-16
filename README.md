@@ -66,6 +66,8 @@ in the generated config file:
   "use_proxy": false,
   "proxy": "",
   "youtube_request_interval_seconds": 5.0,
+  "youtube_request_delay_min_seconds": 0.0,
+  "youtube_request_delay_max_seconds": 0.0,
   "youtube_max_in_flight": 10,
   "archivarix_request_interval_seconds": 3.0,
   "archivarix_max_in_flight": 1,
@@ -99,6 +101,15 @@ When YouTube rejects an authenticated request, the worker stops its YouTube task
 group and records one cached, low-volume yt-dlp authentication probe in the debug
 log. Public-only yt-dlp clients are diagnostic only and are not used to complete
 authenticated metadata tasks that require private access or reaction state.
+
+The optional `youtube_request_delay_min_seconds` and
+`youtube_request_delay_max_seconds` settings add randomized spacing between
+app-managed requests to YouTube web and thumbnail hosts. The delay is shared
+across concurrent workers, so increasing `youtube_max_in_flight` does not bypass
+it. Both values default to `0.0`, which disables per-request pacing. For a
+conservative 6-to-10-second cadence, set them to `6.0` and `10.0`. These settings
+do not pace Archivarix requests or network activity managed internally by
+`yt-dlp`.
 
 Open:
 
